@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumeAI - Secure Access</title>
+  <style>
+    :root {
+      --bg: #080c13;
+      --panel: #171b2d;
+      --panel2: #202438;
+      --line: #303750;
+      --text: #f8f9ff;
+      --muted: #8590ae;
+      --violet: #6d63ff;
+      --cyan: #29c8e8;
+      --green: #22d09a;
+      --red: #ef4d58;
+      --shadow: 0 28px 80px rgba(0, 0, 0, .35)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 70% 18%, rgba(41, 200, 232, .13), transparent 34%), linear-gradient(125deg, #111128 0%, #10142a 48%, #061114 100%);
+      color: var(--text)
+    }
+
+    button,
+    input {
+      font: inherit
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 46px 20px
+    }
+
+    .auth-card {
+      width: min(674px, 100%)
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 46px
+    }
+
+    .brand-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, var(--violet), var(--cyan));
+      box-shadow: 0 20px 45px rgba(41, 200, 232, .22);
+      font-weight: 900
+    }
+
+    .brand strong {
+      font-size: 30px;
+      font-weight: 500
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 7px;
+      background: #1a1e31;
+      border-radius: 30px;
+      margin-bottom: 52px
+    }
+
+    .tabs button {
+      border: 0;
+      border-radius: 24px;
+      padding: 17px 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 22px;
+      transition: .18s
+    }
+
+    .tabs button.active {
+      background: #161b31;
+      color: white;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, .14)
+    }
+
+    .view {
+      display: none
+    }
+
+    .view.active {
+      display: block
+    }
+
+    h1 {
+      font-size: 38px;
+      margin: 0 0 8px;
+      font-weight: 500
+    }
+
+    p {
+      margin: 0 0 32px;
+      color: var(--muted);
+      font-size: 22px
+    }
+
+    .field {
+      margin-bottom: 27px
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px
+    }
+
+    .field label {
+      font-size: 22px;
+      font-weight: 600
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--violet);
+      font-size: 18px;
+      padding: 0
+    }
+
+    .control {
+      height: 69px;
+      border: 1px solid var(--line);
+      border-radius: 29px;
+      background: rgba(255, 255, 255, .055);
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      padding: 0 18px;
+      transition: .18s
+    }
+
+    .control:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(41, 200, 232, .12)
+    }
+
+    .control span {
+      color: var(--muted);
+      font-weight: 800
+    }
+
+    .control input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: white;
+      font-size: 21px
+    }
+
+    .control input::placeholder {
+      color: #7d8aa7
+    }
+
+    .ghost-icon {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: var(--muted);
+      font-size: 21px;
+      margin: 6px 0 30px
+    }
+
+    .check-row input {
+      width: 24px;
+      height: 24px
+    }
+
+    .submit {
+      width: 100%;
+      height: 70px;
+      border: 0;
+      border-radius: 29px;
+      background: linear-gradient(100deg, var(--violet), var(--cyan));
+      color: white;
+      font-size: 22px;
+      font-weight: 700;
+      box-shadow: 0 20px 45px rgba(41, 200, 232, .22);
+      transition: .18s
+    }
+
+    .submit:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06)
+    }
+
+    .submit:disabled {
+      opacity: .6;
+      cursor: default;
+      transform: none
+    }
+
+    .msg {
+      display: none;
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 15px
+    }
+
+    .msg.show {
+      display: block
+    }
+
+    .msg.error {
+      background: rgba(239, 77, 88, .14);
+      border: 1px solid rgba(239, 77, 88, .28);
+      color: #ffabb1
+    }
+
+    .msg.success {
+      background: rgba(34, 208, 154, .13);
+      border: 1px solid rgba(34, 208, 154, .26);
+      color: #9bf4d6
+    }
+
+    .hint {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 8px
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(3, 6, 12, .64);
+      backdrop-filter: blur(12px);
+      padding: 18px;
+      z-index: 90
+    }
+
+    .modal-backdrop.show {
+      display: grid
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      background: #171b2d;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 26px;
+      box-shadow: var(--shadow)
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 22px
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 26px
+    }
+
+    .modal p {
+      font-size: 16px;
+      margin: 0
+    }
+
+    .close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #202438;
+      color: white
+    }
+
+    .mini-field {
+      margin-bottom: 15px
+    }
+
+    .mini-field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #dfe4f6
+    }
+
+    .mini-field input {
+      width: 100%;
+      height: 50px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .05);
+      color: white;
+      outline: 0;
+      padding: 0 15px
+    }
+
+    .mini-field input:focus {
+      border-color: var(--cyan)
+    }
+  </style>
+</head>
+
+<body>
+  <main class="auth-shell">
+    <section class="auth-card">
+      <div class="brand">
+        <div class="brand-icon">AI</div><strong>ResumeAI</strong>
+      </div>
+      <div class="tabs">
+        <button class="active" type="button" id="tabLogin">Sign In</button>
+        <button type="button" id="tabRegister">Create Account</button>
+      </div>
+
+      <!-- Login Context -->
+      <div class="view active" id="loginView">
+        <h1>Welcome back</h1>
+        <p>Sign in to your ResumeAI account</p>
+        <form id="loginForm" novalidate>
+          <div id="authCredentialsFields">
+            <div class="field">
+              <div class="field-row"><label for="loginUsername">Email or username</label></div>
+              <div class="control"><span>@</span><input id="loginUsername" autocomplete="username"
+                  placeholder="you@company.com" required><span></span></div>
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="loginPassword">Password</label><button class="link-btn" id="forgotOpen"
+                  type="button">Forgot password?</button></div>
+              <div class="control"><span>Lock</span><input id="loginPassword" type="password"
+                  autocomplete="current-password" placeholder=" " required><button class="ghost-icon" type="button"
+                  data-toggle="loginPassword">View</button></div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="rememberMe"> Keep me signed in for 30 days</label>
+          </div>
+          <div id="authOtpVerificationField" style="display:none;">
+            <div class="field">
+              <div class="field-row"><label for="loginOtpCode" style="color:var(--cyan)">Security 6-Digit Email OTP
+                  Token</label></div>
+              <div class="control" style="border-color:var(--violet)"><span>Key</span><input id="loginOtpCode"
+                  type="text" maxlength="6" placeholder="000000" autocomplete="off"><span></span></div>
+              <div class="hint">Check your email inbox (and fallback `php/otp_log.txt`) for your code.</div>
+            </div>
+          </div>
+          <button class="submit" type="submit" id="authSubmitButton">Sign In</button>
+          <div class="msg" id="loginMsg"></div>
+        </form>
+      </div>
+
+      <!-- Registration Context -->
+      <div class="view" id="registerView">
+        <h1>Create account</h1>
+        <p>Start analyzing your resume in seconds</p>
+        <form id="registerForm" novalidate>
+          <div id="regStandardFields">
+            <div class="field">
+              <div class="field-row"><label for="regUsername">Username</label></div>
+              <div class="control"><span>ID</span><input id="regUsername" autocomplete="username"
+                  placeholder="your_name" required minlength="3"><span></span></div>
+              <div class="hint">Use letters, numbers, and underscore only.</div>
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="regEmail">Email address</label></div>
+              <div class="control"><span>@</span><input id="regEmail" type="email" autocomplete="email"
+                  placeholder="you@company.com" required><span></span></div>
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="regPassword">Password</label></div>
+              <div class="control"><span>Lock</span><input id="regPassword" type="password" autocomplete="new-password"
+                  placeholder="Minimum 8 characters" required minlength="8"><button class="ghost-icon" type="button"
+                  data-toggle="regPassword">View</button></div>
+            </div>
+          </div>
+          <div id="regOtpField" style="display:none; margin-bottom:27px;">
+            <div class="field">
+              <div class="field-row"><label for="regOtpCode" style="color:var(--cyan)">Enter Registration OTP sent to
+                  email</label></div>
+              <div class="control" style="border-color:var(--violet)"><span>Key</span><input id="regOtpCode" type="text"
+                  maxlength="6" placeholder="000000"><span></span></div>
+            </div>
+          </div>
+          <button class="submit" type="submit" id="regSubmitBtn">Create Account</button>
+          <div class="msg" id="registerMsg"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Recovery Backdrop Modal -->
+  <div class="modal-backdrop" id="forgotModal">
+    <section class="modal">
+      <div class="modal-head">
+        <div>
+          <h2>Reset password</h2>
+          <p>Verify details, request email OTP authorization, and update password tokens.</p>
+        </div>
+        <button class="close" type="button" id="forgotClose">&times;</button>
+      </div>
+      <form id="forgotForm" novalidate>
+        <div id="forgotStandardFields">
+          <div class="mini-field"><label for="forgotUsername">Username</label><input id="forgotUsername" required></div>
+          <div class="mini-field"><label for="forgotEmail">Registered email</label><input id="forgotEmail" type="email"
+              required></div>
+          <div class="mini-field"><label for="forgotPassword">New password</label><input id="forgotPassword"
+              type="password" required minlength="8"></div>
+          <div class="mini-field"><label for="forgotConfirm">Confirm password</label><input id="forgotConfirm"
+              type="password" required minlength="8"></div>
+        </div>
+        <div id="forgotOtpField" style="display:none; margin-bottom:15px;">
+          <div class="mini-field"><label for="forgotOtpCode" style="color:var(--cyan); font-weight:bold;">Security Reset
+              OTP Code</label><input id="forgotOtpCode" type="text" maxlength="6" placeholder="000000"></div>
+        </div>
+        <button class="submit" type="submit" id="forgotSubmitBtn">Update Password</button>
+        <div class="msg" id="forgotMsg"></div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    function showMsg(id, type, text) { const el = $(id); el.className = `msg show ${type}`; el.textContent = text }
+    function clearMsg(id) { const el = $(id); el.className = 'msg'; el.textContent = '' }
+    function setBusy(btn, busy, text) { btn.disabled = busy; btn.dataset.oldText = btn.dataset.oldText || btn.textContent; btn.textContent = busy ? text : btn.dataset.oldText }
+    function switchView(which) { const login = which === 'login'; $('tabLogin').classList.toggle('active', login); $('tabRegister').classList.toggle('active', !login); $('loginView').classList.toggle('active', login); $('registerView').classList.toggle('active', !login) }
+    $('tabLogin').addEventListener('click', () => switchView('login'));
+    $('tabRegister').addEventListener('click', () => switchView('register'));
+    document.querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', () => { const input = $(btn.dataset.toggle); input.type = input.type === 'password' ? 'text' : 'password'; btn.textContent = input.type === 'password' ? 'View' : 'Hide' }));
+
+    let targetUserRefFlag = null;
+
+    // Login Submit Handler
+    $('loginForm').addEventListener('submit', async e => {
+      e.preventDefault(); clearMsg('loginMsg');
+      const btn = $('authSubmitButton');
+      if (document.getElementById('authOtpVerificationField').style.display === 'block') {
+        const otp_code = $('loginOtpCode').value.trim();
+        if (otp_code.length !== 6) return showMsg('loginMsg', 'error', 'Enter a 6-digit code.');
+        setBusy(btn, true, 'Confirming Code...');
+        try {
+          const res = await fetch('php/verify_otp.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_ref: targetUserRefFlag, otp_code, purpose: 'login' }) });
+          const data = await res.json();
+          if (!data.success) return showMsg('loginMsg', 'error', data.error || 'Code verification failed.');
+          showMsg('loginMsg', 'success', 'Identity confirmed! Accessing profile dashboard views...');
+          setTimeout(() => { window.location.href = 'dashboard.php'; }, 450);
+        } catch (err) { showMsg('loginMsg', 'error', 'Network failure verifying code.'); }
+        finally { setBusy(btn, false); }
+        return;
+      }
+      const username = $('loginUsername').value.trim();
+      const password = $('loginPassword').value;
+      if (!username || !password) return showMsg('loginMsg', 'error', 'Enter username and password.');
+      setBusy(btn, true, 'Verifying...');
+      try {
+        const res = await fetch('php/login.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+        const data = await res.json();
+        if (!data.success) return showMsg('loginMsg', 'error', data.error || 'Access denied.');
+        if (data.requires_otp) {
+          targetUserRefFlag = data.user_ref;
+          document.getElementById('authCredentialsFields').style.display = 'none';
+          document.getElementById('authOtpVerificationField').style.display = 'block';
+          btn.textContent = 'Verify & Authenticate';
+          showMsg('loginMsg', 'success', 'Verification code dispatched to your email address.');
+        }
+      } catch (err) { showMsg('loginMsg', 'error', 'Server unreachable.'); }
+      finally { setBusy(btn, false); }
+    });
+
+    // Registration Submit Handler
+    // --- UPDATED REGISTRATION FLOW WITH LIVE LOGGING ---
+      $('registerForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        clearMsg('registerMsg');
+        const btn = $('regSubmitBtn');
+
+        if (document.getElementById('regOtpField').style.display === 'block') {
+          const otp_code = Agri = $('regOtpCode').value.trim();
+          if (otp_code.length !== 6) return showMsg('registerMsg', 'error', 'Enter valid 6-digit verification code.');
+
+          setBusy(btn, true, 'Verifying Email...');
+          try {
+            const res = await fetch('php/verify_otp.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ user_ref: targetUserRefFlag, otp_code, purpose: 'register' })
+            });
+            const data = await res.json();
+            if (!data.success) return showMsg('registerMsg', 'error', data.error || 'Check code.');
+
+            showMsg('registerMsg', 'success', 'Registration verified! Opening dashboard...');
+            setTimeout(() => { window.location.href = 'dashboard.php'; }, 450);
+          } catch (err) {
+            showMsg('registerMsg', 'error', 'Network failure verifying security code.');
+          } finally {
+            setBusy(btn, false);
+          }
+          return;
+        }
+
+        const username = $('regUsername').value.trim();
+        const email = $('regEmail').value.trim();
+        const password = $('regPassword').value;
+
+        if (!/^[a-zA-Z0-9_]{3,50}$/.test(username) || !email.includes('@') || password.length < 8) {
+          showMsg('registerMsg', 'error', 'Please validate structural format specifications requirements.');
+          return;
+        }
+
+        setBusy(btn, true, 'Creating Account...');
+        try {
+          const res = await fetch('php/register.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, email, password })
+          });
+
+          // Capture response as raw text first to inspect potential hidden PHP engine warnings
+          const rawText = await res.text();
+          let data;
+          try {
+            data = JSON.parse(rawText);
+          } catch (parseErr) {
+            console.error("Raw Server Output:", rawText);
+            showMsg('registerMsg', 'error', 'Server returned invalid JSON. Press F12 and check Console.');
+            return;
+          }
+
+          if (!data.success) return showMsg('registerMsg', 'error', data.error || 'Failed.');
+
+          if (data.requires_otp) {
+            targetUserRefFlag = data.user_ref;
+            document.getElementById('regStandardFields').style.display = 'none';
+            document.getElementById('regOtpField').style.display = 'block';
+            btn.textContent = 'Complete Registration Verification';
+            showMsg('registerMsg', 'success', 'Profile entry added! Verification email dispatched.');
+          }
+        } catch (err) {
+          showMsg('registerMsg', 'error', 'Server communication fault.');
+        } finally {
+          setBusy(btn, false);
+        }
+      });
+    // Forgot Password Submit Handler
+    $('forgotOpen').addEventListener('click', () => { $('forgotModal').classList.add('show'); });
+    $('forgotClose').addEventListener('click', () => { $('forgotModal').classList.remove('show'); });
+    $('forgotForm').addEventListener('submit', async e => {
+      e.preventDefault(); clearMsg('forgotMsg');
+      const btn = $('forgotSubmitBtn');
+      if (document.getElementById('forgotOtpField').style.display === 'block') {
+        const otp_code = $('forgotOtpCode').value.trim();
+        if (otp_code.length !== 6) return showMsg('forgotMsg', 'error', 'Enter 6-digit OTP code.');
+        setBusy(btn, true, 'Resetting Password...');
+        try {
+          const res = await fetch('php/verify_otp.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_ref: targetUserRefFlag, otp_code, purpose: 'recovery' }) });
+          const data = await res.json();
+          if (!data.success) return showMsg('forgotMsg', 'error', data.error || 'Failed verification.');
+          showMsg('forgotMsg', 'success', 'Password reset verified successfully! You can now log in.');
+          setTimeout(() => {
+            $('forgotModal').classList.remove('show');
+            document.getElementById('forgotStandardFields').style.display = 'block';
+            document.getElementById('forgotOtpField').style.display = 'none';
+            btn.textContent = 'Update Password';
+            switchView('login');
+          }, 1000);
+        } catch (err) { showMsg('forgotMsg', 'error', 'Processing reset error.'); }
+        finally { setBusy(btn, false); }
+        return;
+      }
+      const username = $('forgotUsername').value.trim();
+      const email = $('forgotEmail').value.trim();
+      const password = $('forgotPassword').value;
+      const confirm = $('forgotConfirm').value;
+      if (!username || !email || password.length < 8 || password !== confirm) return showMsg('forgotMsg', 'error', 'Verify validation fields bounds.');
+      setBusy(btn, true, 'Requesting Code...');
+      try {
+        const res = await fetch('php/forgot_password.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, email, password }) });
+        const data = await res.json();
+        if (!data.success) return showMsg('forgotMsg', 'error', data.error || 'Mismatched records.');
+        if (data.requires_otp) {
+          targetUserRefFlag = data.user_ref;
+          document.getElementById('forgotStandardFields').style.display = 'none';
+          document.getElementById('forgotOtpField').style.display = 'block';
+          btn.textContent = 'Confirm Security Code Reset';
+          showMsg('forgotMsg', 'success', 'Security recovery token dispatched to your email.');
+        }
+      } catch (err) { showMsg('forgotMsg', 'error', 'Server validation tracking exception.'); }
+      finally { setBusy(btn, false); }
+    });
+  </script>
+</body>
+
+</html>

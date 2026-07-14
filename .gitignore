@@ -1,0 +1,17 @@
+# Real credentials — never commit this. Copy php/config.example.php instead.
+php/config.php
+
+# OTP codes + real email addresses were logged here during development.
+php/otp_log.txt
+otp_log.txt
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Dependencies, if any get added later
+/vendor/
+/node_modules/
